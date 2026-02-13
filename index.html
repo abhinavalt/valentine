@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine's Protocol: Level 9</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #050505; color: #e5e5e5; }
+        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .neon-text { text-shadow: 0 0 10px rgba(236, 72, 153, 0.7); }
+        .fade-in { animation: fadeIn 0.6s ease-out forwards; opacity: 0; transform: translateY(10px); }
+        @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #ec4899; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 selection:bg-pink-500 selection:text-white">
+
+    <div id="app" class="max-w-xl w-full">
+        
+        <div id="intro-section" class="text-center fade-in" style="animation-delay: 0.1s;">
+            <div class="mb-8 relative inline-block">
+                <div class="absolute inset-0 bg-pink-500 blur-2xl opacity-20 rounded-full"></div>
+                <h1 class="relative text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 pb-2">
+                    PROTOCOL V
+                </h1>
+            </div>
+            <p class="text-gray-400 text-lg mb-8 max-w-md mx-auto leading-relaxed">
+                Prove you know me. <br>
+                <span class="text-pink-500 font-bold">9 Points</span> required for the ultimate reward.
+            </p>
+            <button onclick="startQuiz()" class="group relative px-8 py-4 bg-white text-black font-bold rounded-full overflow-hidden transition-all hover:scale-105 active:scale-95">
+                <div class="absolute inset-0 w-full h-full bg-gradient-to-r from-pink-500 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                <span class="relative group-hover:text-white transition-colors">INITIATE SEQUENCE</span>
+            </button>
+        </div>
+
+        <div id="quiz-section" class="hidden fade-in">
+            <div class="flex justify-between items-end mb-6 border-b border-gray-800 pb-4">
+                <span class="text-xs font-mono text-pink-500 tracking-[0.2em]">PHASE 1: SYNC</span>
+                <span id="progress" class="text-xl font-mono text-gray-500 font-bold">01<span class="text-gray-700 text-sm">/06</span></span>
+            </div>
+            
+            <div id="question-card" class="mb-6">
+                <h2 id="q-text" class="text-2xl font-bold mb-8 leading-snug">Question Text</h2>
+                <div id="options-container" class="space-y-3"></div>
+            </div>
+        </div>
+
+        <div id="subjective-section" class="hidden fade-in">
+             <div class="flex justify-between items-center mb-6">
+                <span class="text-xs font-mono text-purple-500 tracking-[0.2em]">PHASE 2: VULNERABILITY</span>
+            </div>
+
+            <form id="subjective-form" onsubmit="handleSubjectiveSubmit(event)" class="space-y-6">
+                <div class="glass p-5 rounded-2xl group focus-within:border-pink-500/50 transition-colors">
+                    <label class="block text-xs uppercase tracking-wider text-gray-500 mb-2 group-focus-within:text-pink-400">1. Biggest lie you ever told me?</label>
+                    <textarea name="lie" required class="w-full bg-transparent text-gray-200 focus:outline-none resize-none h-20" placeholder="Type here..."></textarea>
+                </div>
+                
+                <div class="glass p-5 rounded-2xl group focus-within:border-pink-500/50 transition-colors">
+                    <label class="block text-xs uppercase tracking-wider text-gray-500 mb-2 group-focus-within:text-pink-400">2. Do you really want to be with me forever? Justify.</label>
+                    <textarea name="forever" required class="w-full bg-transparent text-gray-200 focus:outline-none resize-none h-20" placeholder="Type here..."></textarea>
+                </div>
+
+                <div class="glass p-5 rounded-2xl group focus-within:border-pink-500/50 transition-colors">
+                    <label class="block text-xs uppercase tracking-wider text-gray-500 mb-2 group-focus-within:text-pink-400">3. What can I improve to become better?</label>
+                    <textarea name="improve" required class="w-full bg-transparent text-gray-200 focus:outline-none resize-none h-20" placeholder="Type here..."></textarea>
+                </div>
+
+                <button type="submit" id="submit-btn" class="w-full py-4 bg-gradient-to-r from-pink-600 to-purple-600 rounded-xl font-bold text-white shadow-lg shadow-pink-500/20 hover:shadow-pink-500/40 transition-all transform active:scale-95">
+                    Submit & Reveal Score
+                </button>
+            </form>
+        </div>
+
+        <div id="reward-section" class="hidden fade-in text-center">
+            <div class="mb-8">
+                <span class="text-sm font-mono text-gray-500 uppercase tracking-widest">Final Score</span>
+                <h2 class="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white to-gray-500 mt-2">
+                    <span id="final-score">0</span><span class="text-2xl text-pink-500">/9</span>
+                </h2>
+            </div>
+
+            <div id="vouchers-container" class="space-y-4 text-left">
+                </div>
+            
+            <p class="mt-8 text-xs text-gray-600 font-mono">ID: VAL-2025-SECURE</p>
+        </div>
+
+    </div>
+
+    <script>
+        // --- CONFIGURATION ---
+        const EMAIL_CONFIG = {
+            serviceID: "service_bi5vc4j",   // REPLACE THIS
+            templateID: "template_nvvvuba", // REPLACE THIS
+            publicKey: "ushLV3BAADGCnhiBa"    // REPLACE THIS
+        };
+
+        (function(){
+            emailjs.init(EMAIL_CONFIG.publicKey);
+        })();
+
+        // --- DATA ---
+        const quizData = [
+            { q: "Tell me the date I first confessed.", points: 1, options: ["9th Sept", "11th Sept", "13th Sept", "15th Sept"], ans: 1 },
+            { q: "Why did I fall for you?", points: 2, options: ["Nice tits", "You looked really really cute (and short)", "You are pretty fuckin smart", "I loved when you laughed at my jokes"], ans: 3 },
+            { q: "What's my favourite color?", points: 1, options: ["Blue", "Violet", "Black", "Yellow"], ans: 2 },
+            { q: "Which is my favourite movie character?", points: 1, options: ["Tyrion Lannister", "Jack Sparrow", "Tony Stark"], ans: 1 },
+            { q: "What's my ideal type of date?", points: 2, options: ["Us chilling in a room", "Some sports", "Dinner", "Makeout in a haunted mall"], ans: 0 },
+            { q: "If I am sad, what will you cook/order me?", points: 2, options: ["White sauce pasta", "Shawarma", "Butter chicken w/ garlic naan", "KFC Zinger box"], ans: 1 }
+        ];
+
+        const vouchers = [
+            { cost: 3, title: "2hr CP Session", desc: "Codeforces & chill. Just us." },
+            { cost: 5, title: "Daily Love Ping", desc: "One reason I love you, every single day." },
+            { cost: 9, title: "Jamshedpur Trip (March)", desc: "I'm coming to see you. No excuses." }
+        ];
+
+        // --- STATE ---
+        let currentStep = 0;
+        let score = 0;
+        let subjectiveAnswers = {};
+
+        // --- FUNCTIONS ---
+        function startQuiz() {
+            document.getElementById('intro-section').classList.add('hidden');
+            document.getElementById('quiz-section').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const data = quizData[currentStep];
+            document.getElementById('q-text').innerText = data.q;
+            
+            // Format progress number (01, 02 etc)
+            const progressNum = (currentStep + 1).toString().padStart(2, '0');
+            const totalNum = quizData.length.toString().padStart(2, '0');
+            document.getElementById('progress').innerHTML = `${progressNum}<span class="text-gray-700 text-sm">/${totalNum}</span>`;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            data.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-xl border border-gray-800 bg-gray-900/30 hover:bg-pink-600 hover:border-pink-500 hover:text-white transition-all duration-200 group";
+                btn.innerHTML = `<span class="inline-block w-6 h-6 rounded-full border border-gray-600 mr-3 text-center text-xs leading-5 group-hover:bg-white group-hover:text-pink-600 transition-colors">${String.fromCharCode(65+index)}</span> ${opt}`;
+                btn.onclick = () => handleOptionClick(index);
+                container.appendChild(btn);
+            });
+        }
+
+        function handleOptionClick(selectedIndex) {
+            const data = quizData[currentStep];
+            if (selectedIndex === data.ans) score += data.points;
+
+            currentStep++;
+            if (currentStep < quizData.length) {
+                renderQuestion();
+            } else {
+                document.getElementById('quiz-section').classList.add('hidden');
+                document.getElementById('subjective-section').classList.remove('hidden');
+            }
+        }
+
+        function handleSubjectiveSubmit(e) {
+            e.preventDefault();
+            const btn = document.getElementById('submit-btn');
+            btn.innerHTML = "Syncing...";
+            btn.disabled = true;
+
+            const formData = new FormData(e.target);
+            subjectiveAnswers = {
+                lie: formData.get('lie'),
+                forever: formData.get('forever'),
+                improve: formData.get('improve')
+            };
+
+            // Send Results Email
+            emailjs.send(EMAIL_CONFIG.serviceID, EMAIL_CONFIG.templateID, {
+                type: "Full Quiz Results",
+                score: score,
+                lie: subjectiveAnswers.lie,
+                forever: subjectiveAnswers.forever,
+                improve: subjectiveAnswers.improve,
+                reward: "None yet"
+            }).then(() => {
+                document.getElementById('subjective-section').classList.add('hidden');
+                document.getElementById('reward-section').classList.remove('hidden');
+                renderRewards();
+            });
+        }
+
+        function renderRewards() {
+            document.getElementById('final-score').innerText = score;
+            const container = document.getElementById('vouchers-container');
+            
+            vouchers.forEach(v => {
+                const isUnlocked = score >= v.cost;
+                const div = document.createElement('div');
+                
+                // Style logic for locked/unlocked
+                let baseClass = "p-6 rounded-2xl border transition-all duration-300 relative overflow-hidden ";
+                if (isUnlocked) {
+                    baseClass += "bg-gradient-to-br from-gray-900 to-black border-pink-500/50 shadow-[0_0_15px_rgba(236,72,153,0.1)]";
+                } else {
+                    baseClass += "bg-black border-gray-800 opacity-40 grayscale";
+                }
+
+                div.className = baseClass;
+                div.innerHTML = `
+                    <div class="flex justify-between items-start relative z-10">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <h3 class="font-bold text-lg text-white">${v.title}</h3>
+                                ${isUnlocked ? '<span class="px-2 py-0.5 bg-green-500/10 text-green-400 text-[10px] font-bold uppercase rounded-full border border-green-500/20">Unlocked</span>' : ''}
+                            </div>
+                            <p class="text-sm text-gray-400">${v.desc}</p>
+                            <span class="text-xs font-mono mt-3 block text-gray-600">COST: ${v.cost} PTS</span>
+                        </div>
+                        ${isUnlocked 
+                            ? `<button onclick="redeem('${v.title}', this)" class="bg-white text-black px-5 py-2 rounded-lg text-sm font-bold hover:bg-pink-500 hover:text-white transition-colors">Claim</button>` 
+                            : `<div class="w-8 h-8 rounded-full border border-gray-700 flex items-center justify-center"><span class="text-gray-600">🔒</span></div>`
+                        }
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function redeem(title, btnElement) {
+            if(confirm(`Are you sure you want to claim: ${title}?`)) {
+                btnElement.innerText = "Processing...";
+                
+                emailjs.send(EMAIL_CONFIG.serviceID, EMAIL_CONFIG.templateID, {
+                    type: "REWARD CLAIMED",
+                    score: score,
+                    lie: "N/A",
+                    forever: "N/A",
+                    improve: "N/A",
+                    reward: title
+                }).then(() => {
+                    btnElement.innerText = "Claimed";
+                    btnElement.disabled = true;
+                    btnElement.classList.add('bg-green-500', 'text-white', 'border-none');
+                    alert("I've received your request. Consider it done.");
+                });
+            }
+        }
+    </script>
+</body>
+</html>
